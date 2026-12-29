@@ -5,7 +5,7 @@ Mirrors /slovar/ (same words, same slug base, hreflang pair).
 Run:  python3 generate_dictionary.py  (sitemap is built by build.py)
 """
 import json, os, hashlib, re
-from gen_common import SITE, APP_URL, WORDS_JSON, esc, shell, word_card, cta, breadcrumb_ld, faq_ld
+from gen_common import SITE, APP_URL, WORDS_JSON, esc, shell, search_box, word_card, cta, breadcrumb_ld, faq_ld
 from generate_slovar import build_entries, build_en_slugs, first_en
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "dictionary")
@@ -28,7 +28,7 @@ def page(word, slug, ru_slug, related):
             f"{pos}, with usage examples. AlefBet — 12,700+ Hebrew words offline.")
 
     card = word_card(he=he, main=word.get("en") or "", tr=tr, chips=(pos, level),
-                     root_chip=word.get("shoresh") or "", word_id=word.get("id"))
+                     root_chip=word.get("shoresh") or "", word_id=word.get("id"), lang="en")
 
     verb_block = ""
     if word.get("pos") == "verb" and (word.get("past") or word.get("present") or word.get("future")):
@@ -83,32 +83,77 @@ def page(word, slug, ru_slug, related):
     return shell(lang="en", title=title, desc=desc, canonical=f"{SITE}/dictionary/{slug}.html",
                  body=body, alternates=alternates, jsonld=jsonld)
 
-def index_page(pairs):
+def label(en):
+    """Подпись слова в индексе: без эмодзи, а если до скобки пусто — всё значение."""
+    clean = re.sub(r"[^\w\s,;()/'’.!?-]", "", en or "").strip()
+    return first_en(clean) or clean.strip("()")
+
+HUB_FAQ = [
+    ("Is this Hebrew dictionary free?",
+     "Yes. Searching and every word page on this site are free and need no account. The AlefBet iPhone app adds the full 12,700+ word dictionary offline."),
+    ("Can I search without a Hebrew keyboard?",
+     "Yes. Type the word the way it sounds in English letters, for example toda or shalom, and the dictionary finds the Hebrew spelling."),
+    ("Do I need to type the vowel marks (nikud)?",
+     "No. Type plain Hebrew letters. Results show the word with nikud so you can read it correctly."),
+    ("Is this modern or biblical Hebrew?",
+     "Modern Hebrew, as it is spoken in Israel today. For biblical word studies use a Strong’s-based lexicon."),
+    ("Why is a Hebrew verb listed as “to …”?",
+     "Verbs are listed by their infinitive, which starts with ל (le-, la- or li-): for example לִכְתּוֹב, to write. Under a verb you can also see its past, present and future base forms."),
+]
+
+GUIDES = [("hebrew-alphabet", "א־ב", "Hebrew alphabet", "22 letters with names, sounds and final forms"),
+          ("hebrew-greetings", "שלום", "Greetings", "Hello, thank you, good morning, goodbye"),
+          ("hebrew-numbers", "123", "Numbers", "Counting in both genders, 0 to 1000"),
+          ("days-of-the-week-in-hebrew", "שבת", "Days of the week", "Sunday to Shabbat, today, tomorrow"),
+          ("colors-in-hebrew", "כחול", "Colors", "All four forms of each color"),
+          ("family-in-hebrew", "משפחה", "Family", "Mother, father, brother, grandparents")]
+
+def guide_cards(prefix="../en/", skip=None):
+    return '<div class="hub-grid">' + "".join(
+        f'<a class="hub-card" href="{prefix}{slug}.html"><span class="hub-card-he" lang="he" dir="rtl">{he}</span>'
+        f'<span class="hub-card-title">{title}</span><br><span class="hub-card-sub">{sub}</span></a>'
+        for slug, he, title, sub in GUIDES if slug != skip) + "</div>"
+
+def index_page(pairs, total):
+    """pairs: [(slug, ru_slug, word)]; total — сколько слов находит поиск (search.json)."""
     by_letter = {}
     for slug, ru_slug, w in pairs:
-        letter = (first_en(w.get("en") or "")[:1] or "#").upper()
-        by_letter.setdefault(letter, []).append((slug, w))
+        by_letter.setdefault(label(w.get("en"))[:1].upper(), []).append((slug, w))
     sections = ""
     for letter in sorted(by_letter):
         links = "".join(
-            f'<li><a href="{slug}.html">{esc(first_en(w.get("en") or ""))} — <span lang="he" dir="rtl">{esc(w["he"])}</span></a></li>'
-            for slug, w in sorted(by_letter[letter], key=lambda p: first_en(p[1].get("en") or "").lower()))
-        sections += f'<h2 id="{esc(letter)}">{esc(letter)}</h2><ul class="sl-index-list">{links}</ul>'
+            f'<li><a href="{slug}.html">{esc(label(w.get("en")))} — <span lang="he" dir="rtl">{esc(w["he"])}</span></a></li>'
+            for slug, w in sorted(by_letter[letter], key=lambda p: label(p[1].get("en")).lower()))
+        sections += f'<h3 id="{esc(letter)}">{esc(letter)}</h3><ul class="sl-index-list">{links}</ul>'
     nav_letters = "".join(f'<a href="#{esc(l)}">{esc(l)}</a>' for l in sorted(by_letter))
-    body = f"""    <h1>English–Hebrew dictionary</h1>
-    <p class="sl-lead">Frequent Hebrew words with nikkud (vowel marks), transcription, audio and examples.
-    The full dictionary — 12,700+ words — is in the <a href="{APP_URL}">AlefBet app</a>.</p>
+    faq = "".join(f"<h3>{esc(q)}</h3><p class=\"sl-note\">{esc(a)}</p>" for q, a in HUB_FAQ)
+    body = f"""    <h1>Hebrew dictionary: English to Hebrew and Hebrew to English</h1>
+    <p class="sl-lead">Look up a modern Hebrew word in either direction. Every result has nikud (vowel marks),
+    many words also have audio, transliteration and examples.</p>
+    {search_box("en")}
+    <h2>How to search</h2>
+    <ul class="sl-tips">
+      <li><b>In English:</b> <i>water</i>, <i>to write</i>.</li>
+      <li><b>In Hebrew:</b> with or without vowel marks, <bdi lang="he" dir="rtl">מים</bdi> or <bdi lang="he" dir="rtl">מַיִם</bdi>.</li>
+      <li><b>By sound:</b> <i>mayim</i>, <i>toda</i>. No Hebrew keyboard needed; <i>ch</i>, <i>kh</i> and <i>h</i> are treated alike.</li>
+    </ul>
+    <h2>Hebrew basics</h2>
+    {guide_cards()}
+    <h2>All English–Hebrew word pages, A to Z</h2>
     <p class="sl-letters">{nav_letters}</p>
     {sections}
+    <h2>Questions about the dictionary</h2>
+    {faq}
     {cta("en")}"""
     alternates = f"""
     <link rel="alternate" hreflang="en" href="{SITE}/dictionary/">
     <link rel="alternate" hreflang="ru" href="{SITE}/slovar/">
     <link rel="alternate" hreflang="x-default" href="{SITE}/dictionary/">"""
     return shell(lang="en",
-                 title=f"English–Hebrew dictionary online — {len(pairs)} words with transcription | AlefBet",
-                 desc=f"How to say it in Hebrew: {len(pairs)} frequent words with nikkud, transcription, audio and examples. Free online Hebrew dictionary by AlefBet.",
-                 canonical=f"{SITE}/dictionary/", body=body, alternates=alternates)
+                 title="Hebrew Dictionary Online: English–Hebrew, with Audio | AlefBet",
+                 desc=f"Free Hebrew dictionary. Search {total:,} words in English, Hebrew or by sound, with vowel marks, audio and verb forms. No Hebrew keyboard needed.",
+                 canonical=f"{SITE}/dictionary/", body=body, alternates=alternates,
+                 jsonld=[faq_ld(HUB_FAQ), breadcrumb_ld([("AlefBet", f"{SITE}/en/"), ("Hebrew dictionary", None)])])
 
 def generate():
     words = json.load(open(WORDS_JSON))
@@ -133,9 +178,8 @@ def generate():
     for slug, ru_slug, w in pairs:
         with open(os.path.join(OUT_DIR, f"{slug}.html"), "w") as f:
             f.write(page(w, slug, ru_slug, pick_related(slug, w.get("level"))))
-    with open(os.path.join(OUT_DIR, "index.html"), "w") as f:
-        f.write(index_page(pairs))
-    print(f"dictionary: {len(pairs)} word pages + index")
+    # index.html собирает generate_search.py: ему нужен поиск по готовым страницам
+    print(f"dictionary: {len(pairs)} word pages")
     return pairs
 
 if __name__ == "__main__":

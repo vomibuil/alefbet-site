@@ -63,9 +63,12 @@ def page(topic, lookup, slovar_by_id, others):
     </article>"""
     jsonld = [breadcrumb_ld([("AlefBet", f"{SITE}/"), ("Слова по темам", f"{SITE}/temy/"),
                              (topic["title"], None)])]
+    alternates = f"""
+    <link rel="alternate" hreflang="ru" href="{SITE}/temy/{topic["slug"]}.html">
+    <link rel="alternate" hreflang="en" href="{SITE}/en/{topic["en_slug"]}.html">""" if topic.get("en_slug") else ""
     return shell(lang="ru", title=f'{topic["title"]} — с транскрипцией и произношением | AlefBet',
                  desc=topic["desc"], canonical=f'{SITE}/temy/{topic["slug"]}.html',
-                 body=body, jsonld=jsonld)
+                 body=body, jsonld=jsonld, alternates=alternates)
 
 # --- Темы по тегу Words.json (1.6: «Ханука») — слова берутся по topics, а не по русскому значению ---
 

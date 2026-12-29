@@ -46,11 +46,12 @@ def first_ru(ru):
 def has_audio(word_id):
     return bool(word_id) and os.path.exists(os.path.join(AUDIO_DIR, f"{word_id}.m4a"))
 
-def audio_button(word_id, root=".."):
+def audio_button(word_id, root="..", lang="ru"):
     """Кнопка озвучки; root — путь от страницы до корня сайта."""
     if not has_audio(word_id):
         return ""
-    return (f'<button class="play" type="button" aria-label="Слушать произношение" '
+    label = "Слушать произношение" if lang == "ru" else "Listen"
+    return (f'<button class="play" type="button" aria-label="{label}" '
             f'onclick="pl(this,\'{root}/audio/w/{word_id}.m4a\')">'
             f'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'
             f'</button>')
@@ -80,12 +81,42 @@ def cta(lang="ru"):
 
 NAV_RU = [("/slovar/", "Словарь"), ("/temy/", "Темы"), ("/sleng/", "Сленг"),
           ("/alfavit/", "Алфавит"), ("/glagoly/", "Глаголы")]
-NAV_EN = [("/dictionary/", "Dictionary"), ("/support.html", "Support")]
+NAV_EN = [("/dictionary/", "Dictionary"), ("/en/hebrew-alphabet.html", "Alphabet"),
+          ("/en/hebrew-greetings.html", "Greetings"), ("/en/hebrew-numbers.html", "Numbers")]
+FOOT_RU = [("/slovar/", "Словарь"), ("/temy/", "Темы"), ("/sleng/", "Сленг"), ("/alfavit/", "Алфавит"),
+           ("/glagoly/", "Глаголы"), ("/dictionary/", "Dictionary"), ("/privacy.html", "Privacy"),
+           ("/terms.html", "Terms"), ("/support.html", "Support")]
+FOOT_EN = [("/dictionary/", "Hebrew dictionary"), ("/en/hebrew-alphabet.html", "Hebrew alphabet"),
+           ("/en/hebrew-numbers.html", "Numbers"), ("/en/days-of-the-week-in-hebrew.html", "Days of the week"),
+           ("/en/colors-in-hebrew.html", "Colors"), ("/en/hebrew-greetings.html", "Greetings"),
+           ("/en/family-in-hebrew.html", "Family"), ("/slovar/", "Русский"), ("/privacy.html", "Privacy"),
+           ("/terms.html", "Terms"), ("/support.html", "Support")]
+
+def nav_html(lang, root="..", nav=None):
+    items = nav if nav is not None else (NAV_RU if lang == "ru" else NAV_EN)
+    return "".join(f'<li><a href="{root}{href}">{label}</a></li>' for href, label in items)
+
+def foot_html(lang, root=".."):
+    return "".join(f'\n            <li><a href="{root}{href}">{label}</a></li>'
+                   for href, label in (FOOT_RU if lang == "ru" else FOOT_EN))
+
+def search_box(lang, root=".."):
+    """Поиск по словам сайта: search.js подгружает search.json при первом обращении к полю."""
+    ph, label, ex = (("Слово на русском, иврите или транскрипцией", "Поиск по словарю",
+                      ("вода", "שלום", "тода", "писать")) if lang == "ru" else
+                     ("Type English, Hebrew or how it sounds", "Search the Hebrew dictionary",
+                      ("water", "שלום", "toda", "to write")))
+    chips = "".join(f'<button type="button" class="ds-ex"><bdi>{e}</bdi></button>' for e in ex)
+    return f"""<form class="ds" role="search" data-lang="{lang}" data-root="{root}" action="./" method="get">
+      <input class="ds-input" type="search" name="q" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{ph}" aria-label="{label}">
+      <div class="ds-hints">{chips}</div>
+      <div class="ds-out" aria-live="polite"></div>
+    </form>
+    <script src="{root}/search.js" defer></script>"""
 
 def shell(*, lang, title, desc, canonical, body, root="..", alternates="", jsonld=None, nav=None):
     """Каркас страницы. body — содержимое <main>, root — относительный путь к корню."""
-    nav_items = nav if nav is not None else (NAV_RU if lang == "ru" else NAV_EN)
-    nav_links = "".join(f'<li><a href="{root}{href}">{label}</a></li>' for href, label in nav_items)
+    nav_links = nav_html(lang, root, nav)
     dl = "Скачать" if lang == "ru" else "Download"
     ld = ""
     if jsonld:
@@ -128,16 +159,7 @@ def shell(*, lang, title, desc, canonical, body, root="..", alternates="", jsonl
 <footer>
     <div class="footer-inner">
         <span class="footer-copy">&copy; 2026 Ilia Liubimov. All rights reserved.</span>
-        <ul class="footer-links">
-            <li><a href="{root}/slovar/">Словарь</a></li>
-            <li><a href="{root}/temy/">Темы</a></li>
-            <li><a href="{root}/sleng/">Сленг</a></li>
-            <li><a href="{root}/alfavit/">Алфавит</a></li>
-            <li><a href="{root}/glagoly/">Глаголы</a></li>
-            <li><a href="{root}/dictionary/">Dictionary</a></li>
-            <li><a href="{root}/privacy.html">Privacy</a></li>
-            <li><a href="{root}/terms.html">Terms</a></li>
-            <li><a href="{root}/support.html">Support</a></li>
+        <ul class="footer-links">{foot_html(lang, root)}
         </ul>
     </div>
 </footer>
@@ -167,19 +189,19 @@ def faq_ld(pairs):
         ],
     }
 
-def word_card(*, he, main, tr, sub="", chips=(), root_chip="", word_id=None, site_root=".."):
+def word_card(*, he, main, tr, sub="", chips=(), root_chip="", word_id=None, site_root="..", lang="ru"):
     """Фирменная карточка-флешкарта с призрачной буквой и озвучкой."""
     ghost = next((ch for ch in (he or "") if "א" <= ch <= "ת"), "א")
     chips_html = "".join(f'<span class="sl-chip">{esc(c)}</span>' for c in chips if c)
     sub_html = f'<div class="sl-en">{esc(sub)}</div>' if sub else ""
     root_html = ""
     if root_chip:
-        root_html = (f'<div class="sl-root"><span class="sl-root-label">Корень · שורש</span>'
+        root_html = (f'<div class="sl-root"><span class="sl-root-label">{"Корень" if lang == "ru" else "Root"} · שורש</span>'
                      f'<span lang="he" dir="rtl">{esc(root_chip)}</span></div>')
     return f"""<div class="sl-card">
         <span class="sl-ghost" aria-hidden="true">{ghost}</span>
         <div class="sl-chips">{chips_html}</div>
-        <div class="sl-he-row"><span class="sl-he" lang="he" dir="rtl">{esc(he)}</span>{audio_button(word_id, site_root)}</div>
+        <div class="sl-he-row"><span class="sl-he" lang="he" dir="rtl">{esc(he)}</span>{audio_button(word_id, site_root, lang)}</div>
         <div class="sl-ru">{esc(main)}</div>
         <div class="sl-tr">{esc(tr)}</div>{sub_html}{root_html}
       </div>"""

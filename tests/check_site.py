@@ -1,7 +1,7 @@
 """Проверки собранного сайта alefbet.tech. Запуск из website/:
     python3 -m unittest tests/check_site.py -v
 """
-import os, re, sys, unittest
+import json, os, re, sys, unittest
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -158,6 +158,54 @@ class ReviewFixes(unittest.TestCase):
             h = read(p)
             self.assertNotRegex(h, r'href="index\.html', p)
             self.assertIn('href="en/index.html', h, p)
+
+
+class Search(unittest.TestCase):
+    def test_rows(self):
+        rows = json.loads(read("search.json"))
+        self.assertGreater(len(rows), 2800)
+        for r in rows:
+            self.assertEqual(len(r), 10, r)
+            self.assertTrue(r[0] and r[1], r)
+            for u in (r[5], r[6]):
+                if u:
+                    self.assertTrue(os.path.exists(os.path.join(ROOT, u)), u)
+            if r[7]:
+                self.assertTrue(os.path.exists(os.path.join(ROOT, "audio", "w", r[7] + ".m4a")), r)
+
+    def test_hubs_have_search(self):
+        for p in ("dictionary/index.html", "slovar/index.html"):
+            h = read(p)
+            self.assertIn('class="ds"', h, p)
+            self.assertIn('src="../search.js"', h, p)
+            self.assertEqual(len(re.findall(r"<h1", h)), 1, p)
+        self.assertIn("<title>Hebrew Dictionary", read("dictionary/index.html"))
+
+
+class Guides(unittest.TestCase):
+    def test_guides(self):
+        import generate_guides
+        sm = read("sitemap.xml")
+        for g in generate_guides.GUIDES:
+            p = f'en/{g["slug"]}.html'
+            h, url = read(p), f"https://alefbet.tech/{p}"
+            self.assertIn(url, sm)
+            self.assertLessEqual(len(g["title"]), 70, p)
+            self.assertLessEqual(len(g["desc"]), 165, p)
+            self.assertIn(f'hreflang="en" href="{url}"', h)
+            ru = read(g["ru"] + ("index.html" if g["ru"].endswith("/") else ""))
+            self.assertIn(f'hreflang="en" href="{url}"', ru, g["ru"])
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+                json.loads(block)
+
+    def test_internal_links(self):
+        for p in ["dictionary/index.html", "slovar/index.html", "dictionary/key.html"] + [
+                f"en/{f}" for f in os.listdir(os.path.join(ROOT, "en"))]:
+            for href in re.findall(r'<a [^>]*href="([^"#?]+)"', read(p)):
+                if "://" in href:
+                    continue
+                t = os.path.normpath(os.path.join(ROOT, os.path.dirname(p), href))
+                self.assertTrue(os.path.exists(os.path.join(t, "index.html") if os.path.isdir(t) else t), (p, href))
 
 
 if __name__ == "__main__":

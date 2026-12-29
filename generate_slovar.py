@@ -8,7 +8,7 @@
 Запуск:  python3 generate_slovar.py [--levels A1]  (sitemap собирает build.py)
 """
 import json, os, hashlib, argparse
-from gen_common import (SITE, APP_URL, WORDS_JSON, POS_RU, esc, slugify, first_ru,
+from gen_common import (search_box, SITE, APP_URL, WORDS_JSON, POS_RU, esc, slugify, first_ru,
                         shell, word_card, cta, breadcrumb_ld, faq_ld, audio_button)
 import re
 
@@ -141,21 +141,27 @@ SECTION_CARDS = """
           <span class="hub-card-sub">Биньяны, корни и формы времён почти 2 000 глаголов</span></a>
       </div>"""
 
-def index_page(entries):
+def label(ru):
+    """Подпись слова в индексе: без эмодзи, а если до скобки пусто — всё значение."""
+    clean = re.sub(r"[^\w\s,;()/'’.!?-]", "", ru or "").strip()
+    return first_ru(clean) or clean.strip("()")
+
+def index_page(entries, total):
     by_letter = {}
     for slug, w in entries:
-        letter = first_ru(w["ru"])[:1].upper() or "#"
+        letter = label(w["ru"])[:1].upper()
         by_letter.setdefault(letter, []).append((slug, w))
     sections = ""
     for letter in sorted(by_letter):
         links = "".join(
-            f'<li><a href="{slug}.html">{esc(first_ru(w["ru"]))} — <span lang="he" dir="rtl">{esc(w["he"])}</span></a></li>'
-            for slug, w in sorted(by_letter[letter], key=lambda p: first_ru(p[1]["ru"]).lower()))
+            f'<li><a href="{slug}.html">{esc(label(w["ru"]))} — <span lang="he" dir="rtl">{esc(w["he"])}</span></a></li>'
+            for slug, w in sorted(by_letter[letter], key=lambda p: label(p[1]["ru"]).lower()))
         sections += f'<h2 id="{esc(letter)}">{esc(letter)}</h2><ul class="sl-index-list">{links}</ul>'
     nav_letters = "".join(f'<a href="#{esc(l)}">{esc(l)}</a>' for l in sorted(by_letter))
-    body = f"""    <h1>Русско-ивритский словарь</h1>
-    <p class="sl-lead">Частотные слова иврита с огласовками (никуд), транскрипцией, озвучкой и примерами.
-    Полная версия — 11&nbsp;000+ слов — в приложении <a href="{APP_URL}">AlefBet</a>.</p>
+    body = f"""    <h1>Словарь иврита: русско-ивритский и иврит-русский</h1>
+    <p class="sl-lead">Ищите слово по-русски, на иврите или так, как слышите: «тода», «шалом».
+    Ивритская раскладка не нужна. Все слова с огласовками и транскрипцией. Полная версия — 12&nbsp;700+ слов — в приложении <a href="{APP_URL}">AlefBet</a>.</p>
+    {search_box("ru")}
     {SECTION_CARDS}
     <h2>Все слова</h2>
     <p class="sl-letters">{nav_letters}</p>
@@ -166,8 +172,8 @@ def index_page(entries):
     <link rel="alternate" hreflang="en" href="{SITE}/dictionary/">
     <link rel="alternate" hreflang="x-default" href="{SITE}/dictionary/">"""
     return shell(lang="ru",
-                 title=f"Русско-ивритский словарь онлайн — {len(entries)} слов с транскрипцией и озвучкой | AlefBet",
-                 desc=f"Как будет по-иврите: {len(entries)} частотных слов с огласовками, транскрипцией, озвучкой и примерами. Бесплатный онлайн-словарь иврита AlefBet.",
+                 title="Словарь иврита онлайн: русско-ивритский с огласовками | AlefBet",
+                 desc=f"Бесплатный словарь иврита: поиск по {total} словам на русском, иврите или транскрипцией. С огласовками, озвучкой и формами глаголов.",
                  canonical=f"{SITE}/slovar/", body=body, alternates=alternates)
 
 def generate(levels={"A1"}):
@@ -221,10 +227,8 @@ def generate(levels={"A1"}):
         with open(os.path.join(OUT_DIR, f"{slug}.html"), "w") as f:
             f.write(html_out)
 
-    with open(os.path.join(OUT_DIR, "index.html"), "w") as f:
-        f.write(index_page(entries))
-
-    print(f"slovar: {len(entries)} word pages + index")
+    # index.html собирает generate_search.py: ему нужен поиск по готовым страницам
+    print(f"slovar: {len(entries)} word pages")
     return entries, en_slugs
 
 if __name__ == "__main__":

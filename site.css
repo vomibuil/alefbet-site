@@ -374,3 +374,47 @@
 @media (prefers-reduced-motion: reduce) {
     .sl-main *, .as-badge, .hub-card, .al-cell { transition: none !important; }
 }
+
+/* ---------- поиск по словарю (search.js) ---------- */
+.ds { margin: 0 0 12px; }
+.ds-input {
+    width: 100%;
+    font: 500 18px/1.4 'Rubik', 'Noto Sans Hebrew', sans-serif;
+    color: var(--primary-dark);
+    background: #fff;
+    border: 2px solid var(--mid-purple);
+    border-radius: 16px;
+    padding: 16px 18px;
+}
+.ds-input:focus { outline: 3px solid #D9D6F8; border-color: var(--primary-purple); }
+.ds-hints { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.ds-ex {
+    font: 400 14px 'Rubik', 'Noto Sans Hebrew', sans-serif;
+    color: var(--primary-purple);
+    background: var(--light-purple);
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 16px;
+    cursor: pointer;
+}
+.ds-ex:focus-visible { outline: 2px solid var(--primary-purple); outline-offset: 2px; }
+.ds-count { font-size: 13px; color: var(--text-secondary); margin: 18px 0 4px; }
+.ds-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; padding: 14px 4px; border-bottom: 1px solid #EFEDFA; }
+.ds-he { font-size: 26px; font-weight: 300; color: var(--primary-dark); margin-right: 12px; }
+.ds-tr { font-size: 14px; font-style: italic; color: var(--text-secondary); }
+.ds-gloss { font-size: 16px; font-weight: 500; color: var(--primary-dark); overflow-wrap: anywhere; }
+.ds-gloss a { color: var(--primary-purple); }
+.ds-forms { font-size: 14px; color: var(--text-secondary); grid-column: 1 / -1; }
+.ds-forms [lang="he"] { font-size: 17px; color: var(--primary-dark); }
+.ds-none { font-size: 15px; color: var(--text-secondary); padding: 18px 0; }
+.ds-none a { color: var(--primary-purple); }
+.sl-tips { padding-left: 20px; color: var(--text-secondary); font-size: 15px; line-height: 1.8; }
+.sl-main h3 { font-size: 17px; font-weight: 600; color: var(--primary-dark); margin: 24px 0 8px; }
+
+/* ---------- таблицы английских страниц ---------- */
+.gd-scroll { overflow-x: auto; }
+.gd-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.gd-table th { text-align: left; font-size: 13px; font-weight: 500; color: var(--text-secondary); padding: 8px 10px 8px 0; }
+.gd-table td { padding: 11px 10px 11px 0; border-top: 1px solid #EFEDFA; vertical-align: top; }
+.gd-table [lang="he"] { font-size: 21px; font-weight: 300; color: var(--primary-dark); white-space: nowrap; }
+.gd-table i { color: var(--text-secondary); font-size: 14px; }

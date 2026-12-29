@@ -9,6 +9,7 @@ from gen_common import SITE
 def main():
     import generate_glagoly, generate_slovar, generate_dictionary
     import generate_sleng, generate_temy, generate_alfavit, generate_landing
+    import generate_search, generate_guides
     # ВНИМАНИЕ: полная пересборка из нынешнего Words.json меняет слаги /slovar/ и /dictionary/
     # (индексированные адреса пропадут) — до редиректов гонять только отдельные генераторы.
     generate_landing.generate()
@@ -19,10 +20,13 @@ def main():
     sleng = generate_sleng.generate()
     temy = generate_temy.generate()
     letters = generate_alfavit.generate()
+    generate_search.generate()
+    guides = generate_guides.generate()
 
-    static_pages = ["", "en/", "support.html", "privacy.html", "terms.html",
+    static_pages = ["", "en/", "en/hanukkah-in-hebrew.html", "support.html", "privacy.html", "terms.html",
                     "slovar/", "dictionary/", "sleng/", "temy/", "alfavit/", "glagoly/"]
     urls = ([f"{SITE}/{p}" for p in static_pages]
+            + [f"{SITE}/en/{g}.html" for g in guides]
             + [f"{SITE}/slovar/{s}.html" for s, _ in entries]
             + [f"{SITE}/dictionary/{en_slugs[s]}.html" for s, _ in entries]
             + [f"{SITE}/glagoly/{s}.html" for s, _ in verb_entries]

@@ -145,7 +145,9 @@ def index_page():
     return shell(lang="ru",
                  title="Алфавит иврита — все 22 буквы с произношением и примерами | AlefBet",
                  desc="Еврейский алфавит: 22 буквы иврита с произношением, конечными формами, гематрией и примерами слов. Учим алеф-бет с озвучкой.",
-                 canonical=f"{SITE}/alfavit/", body=body)
+                 canonical=f"{SITE}/alfavit/", body=body, alternates=f"""
+    <link rel="alternate" hreflang="ru" href="{SITE}/alfavit/">
+    <link rel="alternate" hreflang="en" href="{SITE}/en/hebrew-alphabet.html">""")
 
 def generate():
     words = json.load(open(WORDS_JSON))
