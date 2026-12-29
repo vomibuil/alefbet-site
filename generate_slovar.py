@@ -8,8 +8,8 @@
 Запуск:  python3 generate_slovar.py [--levels A1]  (sitemap собирает build.py)
 """
 import json, os, hashlib, argparse
-import word_notes
-from gen_common import (search_box, SITE, APP_URL, WORDS_JSON, POS_RU, esc, slugify, first_ru,
+import word_notes, slugs
+from gen_common import (extra_chips, word_extras, card_url, topic_index, related_by_topic, search_box, SITE, APP_URL, WORDS_JSON, POS_RU, esc, slugify, first_ru,
                         shell, word_card, cta, breadcrumb_ld, faq_ld, audio_button)
 import re
 
@@ -25,30 +25,44 @@ def slugify_en(en):
         s = "index-word"
     return s or "word"
 
-def build_entries(words, levels):
-    """(slug, word) со стабильными слагами — общая база для /slovar/ и /dictionary/."""
-    core = [w for w in words if w.get("level") in levels and w.get("ru") and w.get("he")]
-    entries, used = [], {}
-    for w in sorted(core, key=lambda x: (x.get("level"), first_ru(x["ru"]).lower())):
-        base = slugify(first_ru(w["ru"]))
-        slug = base
-        n = used.get(base, 0)
-        if n:
-            slug = f"{base}-{n + 1}"
-        used[base] = n + 1
-        entries.append((slug, w))
-    return entries
+# Какие слова получают страницы /slovar/ и /dictionary/: весь A1 и волны по частотности.
+# Волну можно только расширять: страницы, однажды вышедшие, остаются навсегда (data/slugs.json).
+WAVES = [
+    {"levels": {"A1"}},
+    {"levels": {"A2", "B1"}, "skip_pos": {"verb"}, "top_freq": 1000},  # 29.12.2026: глаголы живут в /glagoly/
+]
+
+def site_words(words):
+    pinned = slugs.load()["slovar"]
+    keep = {w["id"] for w in words if w["id"] in pinned}
+    for wave in WAVES:
+        pool = [w for w in words if w.get("level") in wave["levels"] and w.get("ru") and w.get("he")
+                and w.get("pos") not in wave.get("skip_pos", ())]
+        if "top_freq" in wave:
+            pool = sorted((w for w in pool if w.get("freq") and w.get("examples")), key=lambda w: w["freq"])[:wave["top_freq"]]
+        keep |= {w["id"] for w in pool}
+    return [w for w in words if w["id"] in keep]
+
+def _order(w):
+    return (w.get("level") or "Z", w.get("freq") or 99999, first_ru(w["ru"]).lower())
+
+def build_entries(words, levels=None):
+    """(slug, word) с закреплёнными адресами — общая база для /slovar/ и /dictionary/.
+    levels оставлен для старых вызовов и не используется: набор слов задаёт WAVES."""
+    data = slugs.load()
+    chosen = sorted(site_words(words), key=_order)
+    got = slugs.assign(data, "slovar", chosen, lambda w: slugify(first_ru(w["ru"])))
+    slugs.save(data)
+    return sorted(((got[w["id"]], w) for w in chosen), key=lambda e: _order(e[1]))
 
 def build_en_slugs(entries):
-    used, out = {}, {}
-    for ru_slug, w in entries:
-        base = slugify_en(w.get("en") or "")
-        n = used.get(base, 0)
-        out[ru_slug] = f"{base}-{n + 1}" if n else base
-        used[base] = n + 1
-    return out
+    """{ru_slug: en_slug}, адреса /dictionary/ тоже закреплены."""
+    data = slugs.load()
+    got = slugs.assign(data, "dictionary", [w for _, w in entries], lambda w: slugify_en(w.get("en") or ""))
+    slugs.save(data)
+    return {ru_slug: got[w["id"]] for ru_slug, w in entries}
 
-def page(word, slug, related, en_slug, root_family, verb_slug):
+def page(word, slug, related, en_slug, root_family, verb_slug, topical=False):
     ru_short = first_ru(word["ru"])
     he = word["he"]
     tr = word.get("transcription") or ""
@@ -56,10 +70,10 @@ def page(word, slug, related, en_slug, root_family, verb_slug):
     level = word.get("level") or ""
     title = f"«{ru_short.capitalize()}» на иврите — {he} ({tr}) | AlefBet"
     desc = (f"Как будет «{ru_short}» на иврите: {he}, транскрипция «{tr}», "
-            f"{pos_ru}, примеры употребления с переводом. Словарь AlefBet — 11 000+ слов иврита офлайн.")
+            f"{pos_ru}, примеры употребления с переводом. Словарь AlefBet — 12 700+ слов иврита офлайн.")
 
     card = word_card(he=he, main=word["ru"], tr=tr, sub=f'англ.: {word.get("en") or ""}',
-                     chips=(pos_ru, level), root_chip=word.get("shoresh") or "",
+                     chips=(pos_ru, *extra_chips(word, "ru"), level), root_chip=word.get("shoresh") or "",
                      word_id=word.get("id"))
 
     verb_block = ""
@@ -95,19 +109,20 @@ def page(word, slug, related, en_slug, root_family, verb_slug):
       <h2>Однокоренные слова · {esc(word.get("shoresh") or "")}</h2>
       <ul class="sl-links">{links}</ul>"""
 
+    extras_html, extras_faq = word_extras(word, "ru", ru_short)
     rel_block = ""
     if related:
         links = "".join(
             f'<li><a href="{r_slug}.html">{esc(first_ru(r["ru"]))} <span lang="he" dir="rtl">{esc(r["he"])}</span></a></li>'
             for r_slug, r in related)
         rel_block = f"""
-      <h2>Другие слова уровня {esc(level)}</h2>
+      <h2>{"Похожие слова" if topical else f"Другие слова уровня {esc(level)}"}</h2>
       <ul class="sl-links">{links}</ul>"""
 
     body = f"""    <article>
       <p class="sl-breadcrumb"><a href="../index.html">AlefBet</a> → <a href="index.html">Словарь иврита</a> → {esc(ru_short)}</p>
       <h1>Как будет «{esc(ru_short)}» на иврите</h1>
-      {card}{verb_block}{ex_block}
+      {card}{verb_block}{ex_block}{extras_html}
       {cta("ru")}{fam_block}{rel_block}
       <p class="sl-backlinks"><a href="index.html">← Весь словарь</a> <a href="../temy/">Слова по темам</a> <a href="../sleng/">Израильский сленг</a></p>
     </article>"""
@@ -119,11 +134,11 @@ def page(word, slug, related, en_slug, root_family, verb_slug):
 
     jsonld = [
         faq_ld([(f"Как будет «{ru_short}» на иврите?",
-                 f"«{ru_short.capitalize()}» на иврите — {he}, читается «{tr}». {pos_ru.capitalize()}, уровень {level}.")]),
+                 f"«{ru_short.capitalize()}» на иврите — {he}, читается «{tr}». {pos_ru.capitalize()}, уровень {level}.")] + extras_faq),
         breadcrumb_ld([("AlefBet", f"{SITE}/"), ("Словарь иврита", f"{SITE}/slovar/"), (ru_short, None)]),
     ]
     return word_notes.patch(shell(lang="ru", title=title, desc=desc, canonical=f"{SITE}/slovar/{slug}.html",
-                 body=body, alternates=alternates, jsonld=jsonld), "ru", slug)
+                 body=body, alternates=alternates, jsonld=jsonld, og_image=card_url(word.get("id"))), "ru", slug)
 
 SECTION_CARDS = """
       <h2>Разделы</h2>
@@ -214,17 +229,24 @@ def generate(levels={"A1"}):
                 os.remove(os.path.join(OUT_DIR, f))
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    def pick_related(slug, level):
-        pool = [(s, w) for s, w in entries if w.get("level") == level and s != slug]
-        if not pool:
-            return []
+    tidx = topic_index(words, slug_by_id)
+    word_by_id = {w["id"]: w for _, w in entries}
+
+    def pick_related(slug, w):
+        """Сначала слова той же темы, добор — слова того же уровня (стабильно по слагу)."""
+        out = [(slug_by_id[i], word_by_id[i]) for i in related_by_topic(w, tidx)]
+        if len(out) >= 4:
+            return out, True
+        pool = [(s, x) for s, x in entries if x.get("level") == w.get("level") and s != slug]
         h = int(hashlib.md5(slug.encode()).hexdigest(), 16)
         step = max(1, len(pool) // 6)
-        return [pool[(h + i * step) % len(pool)] for i in range(min(6, len(pool)))]
+        extra = [pool[(h + i * step) % len(pool)] for i in range(min(6, len(pool)))] if pool else []
+        return (out + [e for e in extra if e not in out])[:8], bool(out)
 
     for slug, w in entries:
-        html_out = page(w, slug, pick_related(slug, w.get("level")), en_slugs[slug],
-                        root_family(w), verb_slug_by_id.get(w.get("id")))
+        rel, topical = pick_related(slug, w)
+        html_out = page(w, slug, rel, en_slugs[slug],
+                        root_family(w), verb_slug_by_id.get(w.get("id")), topical)
         with open(os.path.join(OUT_DIR, f"{slug}.html"), "w") as f:
             f.write(html_out)
 

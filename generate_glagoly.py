@@ -4,7 +4,7 @@
 Запуск:  python3 generate_glagoly.py  (sitemap собирает build.py)
 """
 import json, os
-from gen_common import (SITE, APP_URL, WORDS_JSON, esc, slugify, first_ru,
+from gen_common import (card_url, SITE, APP_URL, WORDS_JSON, esc, slugify, first_ru,
                         shell, word_card, cta, breadcrumb_ld, faq_ld)
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "glagoly")
@@ -23,20 +23,18 @@ BINYAN_ABOUT = {
 }
 
 def verb_entries(words=None):
-    """(slug, word) для всех глаголов A1–B1 с формами — стабильные слаги."""
+    """(slug, word) для глаголов A1–B1 с формами и всех, у кого страница уже была; адреса закреплены."""
+    import slugs
     if words is None:
         words = json.load(open(WORDS_JSON))
+    data = slugs.load()
     verbs = [w for w in words
-             if w.get("pos") == "verb" and w.get("level") in LEVELS
-             and w.get("ru") and w.get("he") and w.get("past")]
-    entries, used = [], {}
-    for w in sorted(verbs, key=lambda x: (x.get("level"), first_ru(x["ru"]).lower())):
-        base = slugify(first_ru(w["ru"]))
-        n = used.get(base, 0)
-        slug = f"{base}-{n + 1}" if n else base
-        used[base] = n + 1
-        entries.append((slug, w))
-    return entries
+             if (w.get("pos") == "verb" and w.get("level") in LEVELS
+                 and w.get("ru") and w.get("he") and w.get("past")) or w["id"] in data["glagoly"]]
+    verbs.sort(key=lambda x: (x.get("level") or "Z", first_ru(x["ru"]).lower()))
+    got = slugs.assign(data, "glagoly", verbs, lambda w: slugify(first_ru(w["ru"])))
+    slugs.save(data)
+    return [(got[w["id"]], w) for w in verbs]
 
 def page(word, slug, family, same_binyan):
     ru_short = first_ru(word["ru"])
@@ -103,7 +101,7 @@ def page(word, slug, family, same_binyan):
         breadcrumb_ld([("AlefBet", f"{SITE}/"), ("Глаголы иврита", f"{SITE}/glagoly/"), (ru_short, None)]),
     ]
     return shell(lang="ru", title=title, desc=desc, canonical=f"{SITE}/glagoly/{slug}.html",
-                 body=body, jsonld=jsonld)
+                 body=body, jsonld=jsonld, og_image=card_url(word.get("id")))
 
 def index_page(entries):
     by_letter = {}

@@ -228,6 +228,27 @@ class Guides(unittest.TestCase):
                 for r in n["related"]:
                     self.assertTrue(os.path.exists(os.path.join(ROOT, folder, f"{r[0] if lang == 'en' else r[1]}.html")), r)
 
+    def test_pinned_slugs(self):
+        """Каждый закреплённый адрес — живая страница, каждая переадресация ведёт на существующую страницу."""
+        import slugs
+        data = slugs.load()
+        for sec in ("slovar", "dictionary", "glagoly"):
+            for slug in data[sec].values():
+                self.assertTrue(os.path.exists(os.path.join(ROOT, sec, slug + ".html")), (sec, slug))
+        for old, new in data["redirects"].items():
+            self.assertIn('http-equiv="refresh"', read(old), old)
+            target = os.path.join(ROOT, new, "index.html") if new.endswith("/") else os.path.join(ROOT, new)
+            self.assertTrue(os.path.exists(target), new)
+            self.assertNotIn(f"/{old}<", read("sitemap.xml"))
+
+    def test_word_cards(self):
+        """У страниц слов с готовой карточкой превью ведёт на свою картинку."""
+        for p in ["slovar/vozduh.html", "dictionary/air.html"]:
+            m = re.search(r'property="og:image" content="([^"]+)"', read(p))
+            self.assertTrue(m, p)
+            if "/img/w/" in m.group(1):
+                self.assertTrue(os.path.exists(os.path.join(ROOT, m.group(1).split("alefbet.tech/")[1])), p)
+
 
 if __name__ == "__main__":
     unittest.main()

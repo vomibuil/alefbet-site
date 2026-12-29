@@ -6,7 +6,7 @@ Run:  python3 generate_dictionary.py  (sitemap is built by build.py)
 """
 import json, os, hashlib, re
 import word_notes
-from gen_common import SITE, APP_URL, WORDS_JSON, esc, shell, search_box, word_card, cta, breadcrumb_ld, faq_ld
+from gen_common import extra_chips, word_extras, card_url, topic_index, related_by_topic, SITE, APP_URL, WORDS_JSON, esc, shell, search_box, word_card, cta, breadcrumb_ld, faq_ld
 from generate_slovar import build_entries, build_en_slugs, first_en
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "dictionary")
@@ -18,7 +18,7 @@ POS_EN = {
     "phrase": "phrase", "other": "other",
 }
 
-def page(word, slug, ru_slug, related):
+def page(word, slug, ru_slug, related, root_family=(), topical=False):
     en_short = first_en(word.get("en") or "")
     he = word["he"]
     tr = word.get("transcription_en") or word.get("transcription") or ""
@@ -28,7 +28,7 @@ def page(word, slug, ru_slug, related):
     desc = (f"How to say “{en_short}” in Hebrew: {he}, pronounced “{tr}”, "
             f"{pos}, with usage examples. AlefBet — 12,700+ Hebrew words offline.")
 
-    card = word_card(he=he, main=word.get("en") or "", tr=tr, chips=(pos, level),
+    card = word_card(he=he, main=word.get("en") or "", tr=tr, chips=(pos, *extra_chips(word, "en"), level),
                      root_chip=word.get("shoresh") or "", word_id=word.get("id"), lang="en")
 
     verb_block = ""
@@ -54,20 +54,28 @@ def page(word, slug, ru_slug, related):
         ex_block = f"""
       <h2>Examples</h2>{items}"""
 
+    extras_html, extras_faq = word_extras(word, "en", en_short)
+    fam_block = ""
+    if root_family:
+        links = "".join(f'<li><a href="{h}">{esc(first_en(r.get("en") or ""))} <span lang="he" dir="rtl">{esc(r["he"])}</span></a></li>'
+                        for h, r in root_family)
+        fam_block = f"""
+      <h2>Same root · {esc(word.get("shoresh") or "")}</h2>
+      <ul class="sl-links">{links}</ul>"""
     rel_block = ""
     if related:
         links = "".join(
             f'<li><a href="{r_slug}.html">{esc(first_en(r.get("en") or ""))} <span lang="he" dir="rtl">{esc(r["he"])}</span></a></li>'
             for r_slug, r in related)
         rel_block = f"""
-      <h2>More {esc(level)} words</h2>
+      <h2>{"Related words" if topical else f"More {esc(level)} words"}</h2>
       <ul class="sl-links">{links}</ul>"""
 
     body = f"""    <article>
       <p class="sl-breadcrumb"><a href="../en/index.html">AlefBet</a> → <a href="index.html">Hebrew dictionary</a> → {esc(en_short)}</p>
       <h1>How to say “{esc(en_short)}” in Hebrew</h1>
-      {card}{verb_block}{ex_block}
-      {cta("en")}{rel_block}
+      {card}{verb_block}{ex_block}{extras_html}
+      {cta("en")}{fam_block}{rel_block}
       <p class="sl-backlinks"><a href="index.html">← Full dictionary</a></p>
     </article>"""
 
@@ -78,11 +86,11 @@ def page(word, slug, ru_slug, related):
 
     jsonld = [
         faq_ld([(f"How do you say “{en_short}” in Hebrew?",
-                 f"“{en_short.capitalize()}” in Hebrew is {he}, pronounced “{tr}”. {pos.capitalize()}, level {level}.")]),
+                 f"“{en_short.capitalize()}” in Hebrew is {he}, pronounced “{tr}”. {pos.capitalize()}, level {level}.")] + extras_faq),
         breadcrumb_ld([("AlefBet", f"{SITE}/en/"), ("Hebrew dictionary", f"{SITE}/dictionary/"), (en_short, None)]),
     ]
     return word_notes.patch(shell(lang="en", title=title, desc=desc, canonical=f"{SITE}/dictionary/{slug}.html",
-                 body=body, alternates=alternates, jsonld=jsonld), "en", slug)
+                 body=body, alternates=alternates, jsonld=jsonld, og_image=card_url(word.get("id"))), "en", slug)
 
 def label(en):
     """Подпись слова в индексе: без эмодзи, а если до скобки пусто — всё значение."""
@@ -168,17 +176,29 @@ def generate():
                 os.remove(os.path.join(OUT_DIR, f))
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    def pick_related(slug, level):
-        pool = [(s, w) for s, _, w in pairs if w.get("level") == level and s != slug]
-        if not pool:
-            return []
+    slug_by_id = {w["id"]: s for s, _, w in pairs}
+    word_by_id = {w["id"]: w for _, _, w in pairs}
+    tidx = topic_index(words, slug_by_id)
+    by_root = {}
+    for _, _, w in pairs:
+        if w.get("shoresh"):
+            by_root.setdefault(w["shoresh"], []).append(w)
+
+    def pick_related(slug, w):
+        out = [(slug_by_id[i], word_by_id[i]) for i in related_by_topic(w, tidx)]
+        if len(out) >= 4:
+            return out, True
+        pool = [(s, x) for s, _, x in pairs if x.get("level") == w.get("level") and s != slug]
         h = int(hashlib.md5(slug.encode()).hexdigest(), 16)
         step = max(1, len(pool) // 6)
-        return [pool[(h + i * step) % len(pool)] for i in range(min(6, len(pool)))]
+        extra = [pool[(h + i * step) % len(pool)] for i in range(min(6, len(pool)))] if pool else []
+        return (out + [e for e in extra if e not in out])[:8], bool(out)
 
     for slug, ru_slug, w in pairs:
+        rel, topical = pick_related(slug, w)
+        fam = [(f"{slug_by_id[r['id']]}.html", r) for r in by_root.get(w.get("shoresh") or "", []) if r["id"] != w["id"]][:8]
         with open(os.path.join(OUT_DIR, f"{slug}.html"), "w") as f:
-            f.write(page(w, slug, ru_slug, pick_related(slug, w.get("level"))))
+            f.write(page(w, slug, ru_slug, rel, fam, topical))
     # index.html собирает generate_search.py: ему нужен поиск по готовым страницам
     print(f"dictionary: {len(pairs)} word pages")
     return pairs

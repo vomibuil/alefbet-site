@@ -43,6 +43,12 @@ def slugify(ru):
 def first_ru(ru):
     return re.split(r"[,;(]", ru or "")[0].strip()
 
+CARD_DIR = os.path.join(os.path.dirname(__file__), "img", "w")
+
+def card_url(word_id):
+    """Картинка-карточка слова для превью (tools/make_cards.py), если она уже есть."""
+    return f"{SITE}/img/w/{word_id}.jpg" if word_id and os.path.exists(os.path.join(CARD_DIR, f"{word_id}.jpg")) else None
+
 def has_audio(word_id):
     return bool(word_id) and os.path.exists(os.path.join(AUDIO_DIR, f"{word_id}.m4a"))
 
@@ -114,9 +120,9 @@ def search_box(lang, root=".."):
     </form>
     <script src="{root}/search.js" defer></script>"""
 
-def og_tags(lang, title, desc, url):
+def og_tags(lang, title, desc, url, img=None):
     """Превью ссылки в Telegram, WhatsApp, соцсетях: общая картинка, заголовок и описание страницы."""
-    img = f"{SITE}/img/v16/og_{'ru' if lang == 'ru' else 'en'}.png"
+    img = img or f"{SITE}/img/v16/og_{'ru' if lang == 'ru' else 'en'}.png"
     loc = "ru_RU" if lang == "ru" else "en_US"
     return f"""
     <meta property="og:type" content="article">
@@ -130,7 +136,7 @@ def og_tags(lang, title, desc, url):
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">"""
 
-def shell(*, lang, title, desc, canonical, body, root="..", alternates="", jsonld=None, nav=None):
+def shell(*, lang, title, desc, canonical, body, root="..", alternates="", jsonld=None, nav=None, og_image=None):
     """Каркас страницы. body — содержимое <main>, root — относительный путь к корню."""
     nav_links = nav_html(lang, root, nav)
     dl = "Скачать" if lang == "ru" else "Download"
@@ -147,7 +153,7 @@ def shell(*, lang, title, desc, canonical, body, root="..", alternates="", jsonl
     <title>{esc(title)}</title>
     <meta name="description" content="{esc(desc)}">
     <meta name="apple-itunes-app" content="app-id={APP_ID}">
-    <link rel="canonical" href="{canonical}">{alternates}{og_tags(lang, title, desc, canonical)}
+    <link rel="canonical" href="{canonical}">{alternates}{og_tags(lang, title, desc, canonical, og_image)}
     <link rel="icon" type="image/png" href="{root}/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -221,3 +227,80 @@ def word_card(*, he, main, tr, sub="", chips=(), root_chip="", word_id=None, sit
         <div class="sl-ru">{esc(main)}</div>
         <div class="sl-tr">{esc(tr)}</div>{sub_html}{root_html}
       </div>"""
+
+
+# ---------- углубление страниц слов (29.12.2026): данные Words.json, которые раньше не выводились ----------
+GENDER = {"ru": {"m": "м. р.", "f": "ж. р."}, "en": {"m": "masculine", "f": "feminine"}}
+REGISTER = {"ru": {"colloquial": "разговорное", "formal": "книжное", "slang": "сленг"},
+            "en": {"colloquial": "colloquial", "formal": "formal", "slang": "slang"}}
+
+def extra_chips(w, lang):
+    return [GENDER[lang].get(w.get("gender") or ""), REGISTER[lang].get(w.get("register") or "")]
+
+def word_extras(w, lang, short):
+    """(html, faq) — формы, другие переводы, расшифровка; faq совпадает с видимым текстом."""
+    ru = lang == "ru"
+    out, faq = "", []
+    he = w["he"]
+    if w.get("pos") == "noun" and w.get("plural"):
+        g = {"m": "мужского рода" if ru else "masculine", "f": "женского рода" if ru else "feminine"}.get(w.get("gender") or "")
+        out += (f'\n      <h2>{"Единственное и множественное число" if ru else "Singular and plural"}</h2>'
+                f'<div class="gd-scroll"><table class="gd-table"><tbody>'
+                f'<tr><td>{"Ед. число" if ru else "Singular"}</td><td><span lang="he" dir="rtl">{esc(he)}</span></td></tr>'
+                f'<tr><td>{"Мн. число" if ru else "Plural"}</td><td><span lang="he" dir="rtl">{esc(w["plural"])}</span></td></tr>'
+                f'</tbody></table></div>')
+        if ru:
+            a = f"Во множественном числе «{short}» на иврите — {w['plural']}." + (f" Существительное {g}." if g else "")
+            faq.append((f"Как будет «{short}» во множественном числе на иврите?", a))
+        else:
+            a = f"The plural of {he} (“{short}”) is {w['plural']}." + (f" The noun is {g}." if g else "")
+            faq.append((f"What is the plural of “{short}” in Hebrew?", a))
+    forms = w.get("forms") or {}
+    if w.get("pos") == "adjective" and forms.get("fs"):
+        cell = lambda x: f'<td><span lang="he" dir="rtl">{esc(x)}</span></td>' if x else "<td>—</td>"
+        hd = ("", "Ед. число", "Мн. число") if ru else ("", "Singular", "Plural")
+        out += (f'\n      <h2>{"Формы прилагательного" if ru else "Adjective forms"}</h2>'
+                f'<div class="gd-scroll"><table class="gd-table"><thead><tr>' + "".join(f"<th>{h}</th>" for h in hd) +
+                f'</tr></thead><tbody><tr><td>{"Муж. род" if ru else "Masculine"}</td>{cell(he)}{cell(forms.get("mp"))}</tr>'
+                f'<tr><td>{"Жен. род" if ru else "Feminine"}</td>{cell(forms["fs"])}{cell(forms.get("fp"))}</tr></tbody></table></div>')
+        if ru:
+            faq.append((f"Как будет «{short}» в женском роде на иврите?",
+                        f"В женском роде — {forms['fs']}" + (f", во множественном числе — {forms['mp']} (м. р.) и {forms['fp']} (ж. р.)." if forms.get("mp") and forms.get("fp") else ".")))
+        else:
+            faq.append((f"What is the feminine form of “{short}” in Hebrew?",
+                        f"The feminine is {forms['fs']}" + (f"; the plurals are {forms['mp']} (masculine) and {forms['fp']} (feminine)." if forms.get("mp") and forms.get("fp") else ".")))
+    alts = w.get("ru_alt" if ru else "en_alt") or []
+    if alts:
+        out += f'\n      <p class="sl-note">{"Ещё переводят как" if ru else "Also translated as"}: {esc(", ".join(alts))}.</p>'
+    if w.get("expansion"):
+        out += f'\n      <p class="sl-note">{"Расшифровка" if ru else "Stands for"}: <bdi lang="he" dir="rtl">{esc(w["expansion"])}</bdi>.</p>'
+    if w.get("shoresh"):
+        if ru:
+            faq.append((f"Какой корень у слова {he}?", f"Корень слова {he} — {w['shoresh']}."))
+        else:
+            faq.append((f"What is the root of {he}?", f"The root of {he} is {w['shoresh']}."))
+    if faq:
+        out += f'\n      <h2>{"Вопросы" if ru else "Questions"}</h2>' + "".join(
+            f'<h3>{esc(q)}</h3><p class="sl-note">{esc(a)}</p>' for q, a in faq)
+    return out, faq
+
+def topic_index(words, page_ids):
+    """{тема: [id]} только по словам, у которых есть страница; темы — topic и topics (кроме служебных)."""
+    idx = {}
+    for w in words:
+        if w["id"] not in page_ids:
+            continue
+        keys = ([w["topic"]] if w.get("topic") else []) + [t for t in (w.get("topics") or []) if t not in ("abbr",)]
+        for k in keys:
+            idx.setdefault(k, []).append(w["id"])
+    return idx
+
+def related_by_topic(w, idx, limit=8):
+    keys = ([w["topic"]] if w.get("topic") else []) + [t for t in (w.get("topics") or []) if t not in ("abbr",)]
+    seen, out = {w["id"]}, []
+    for k in keys:
+        for i in idx.get(k, []):
+            if i not in seen:
+                seen.add(i)
+                out.append(i)
+    return out[:limit]
