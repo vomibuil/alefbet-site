@@ -8,6 +8,7 @@
 Запуск:  python3 generate_slovar.py [--levels A1]  (sitemap собирает build.py)
 """
 import json, os, hashlib, argparse
+import word_notes
 from gen_common import (search_box, SITE, APP_URL, WORDS_JSON, POS_RU, esc, slugify, first_ru,
                         shell, word_card, cta, breadcrumb_ld, faq_ld, audio_button)
 import re
@@ -121,8 +122,8 @@ def page(word, slug, related, en_slug, root_family, verb_slug):
                  f"«{ru_short.capitalize()}» на иврите — {he}, читается «{tr}». {pos_ru.capitalize()}, уровень {level}.")]),
         breadcrumb_ld([("AlefBet", f"{SITE}/"), ("Словарь иврита", f"{SITE}/slovar/"), (ru_short, None)]),
     ]
-    return shell(lang="ru", title=title, desc=desc, canonical=f"{SITE}/slovar/{slug}.html",
-                 body=body, alternates=alternates, jsonld=jsonld)
+    return word_notes.patch(shell(lang="ru", title=title, desc=desc, canonical=f"{SITE}/slovar/{slug}.html",
+                 body=body, alternates=alternates, jsonld=jsonld), "ru", slug)
 
 SECTION_CARDS = """
       <h2>Разделы</h2>

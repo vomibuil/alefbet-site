@@ -1,0 +1,454 @@
+[
+ {
+  "en": "good-luck",
+  "ru": "udachi",
+  "desc": {
+   "en": "“Good luck” in Hebrew is בְּהַצְלָחָה (behatzlachá). When to say it, how to answer, and why it is not the same as mazal tov. With audio and examples.",
+   "ru": "«Удачи» на иврите — בְּהַצְלָחָה (бехацлаха́). Когда так говорят, что ответить и чем это отличается от «мазаль тов». С озвучкой и примерами."
+  },
+  "faq": {
+   "en": [
+    [
+     "When do you say “behatzlachá”?",
+     "Before something happens: an exam, a job interview, a move, a first day at work. It literally means “with success” ([[הַצְלָחָה]], hatzlachá, is success). The usual answer is [[תּוֹדָה]] (todá), thank you."
+    ],
+    [
+     "Is “behatzlachá” the same as “mazal tov”?",
+     "No. [[מַזָּל טוֹב]] (mazál tov) means “congratulations” and is said after something good has already happened: a birth, a wedding, a birthday, a new flat. Saying mazál tov before an exam sounds odd; say behatzlachá."
+    ]
+   ],
+   "ru": [
+    [
+     "Когда говорят «бехацлаха»?",
+     "Перед событием: экзаменом, собеседованием, переездом, первым днём на работе. Дословно — «с успехом» ([[הַצְלָחָה]], хацлаха́ — успех). Обычно отвечают [[תּוֹדָה]] (тода́), «спасибо»."
+    ],
+    [
+     "Это то же самое, что «мазаль тов»?",
+     "Нет. [[מַזָּל טוֹב]] (маза́ль тов) — это «поздравляю», так говорят, когда хорошее уже случилось: родился ребёнок, свадьба, день рождения, новая квартира. Перед экзаменом говорят «бехацлаха», а не «мазаль тов»."
+    ]
+   ]
+  },
+  "examples": [
+   [
+    "בְּהַצְלָחָה בָּרֵאָיוֹן!",
+    "behatzlachá baraayón!",
+    "бехацлаха́ бараайо́н!",
+    "Good luck at the interview!",
+    "Удачи на собеседовании!"
+   ],
+   [
+    "בְּהַצְלָחָה בָּעֲבוֹדָה הַחֲדָשָׁה!",
+    "behatzlachá baavodá hachadashá!",
+    "бехацлаха́ баавода́ хахадаша́!",
+    "Good luck in your new job!",
+    "Удачи на новой работе!"
+   ],
+   [
+    "שֶׁיִּהְיֶה בְּהַצְלָחָה!",
+    "sheyihyé behatzlachá!",
+    "шеийе́ бехацлаха́!",
+    "Hope it goes well! (literally: may it be with success)",
+    "Пусть всё получится! (дословно: пусть будет с успехом)"
+   ]
+  ],
+  "related": [
+   [
+    "success",
+    "uspeh",
+    "success",
+    "успех",
+    "הַצְלָחָה"
+   ],
+   [
+    "congratulations",
+    "pozdravlyayu",
+    "congratulations",
+    "поздравляю",
+    "מַזָּל טוֹב"
+   ]
+  ]
+ },
+ {
+  "en": "new-immigrant",
+  "ru": "repatriant",
+  "desc": {
+   "en": "“New immigrant” in Hebrew is עוֹלֶה חָדָשׁ (olé chadásh). All forms (olé, olá, olím), what aliyah means, and phrases every new oleh needs. With audio.",
+   "ru": "«Репатриант» на иврите — עוֹלֶה (оле́), «новый репатриант» — עוֹלֶה חָדָשׁ. Все формы (оле, ола, олим), что такое алия и фразы для нового репатрианта."
+  },
+  "forms": {
+   "head": {
+    "en": [
+     "",
+     "Singular",
+     "Plural"
+    ],
+    "ru": [
+     "",
+     "Ед. число",
+     "Мн. число"
+    ]
+   },
+   "rows": [
+    [
+     {
+      "en": "Male",
+      "ru": "Муж. род"
+     },
+     [
+      "עוֹלֶה",
+      "olé",
+      "оле́"
+     ],
+     [
+      "עוֹלִים",
+      "olím",
+      "оли́м"
+     ]
+    ],
+    [
+     {
+      "en": "Female",
+      "ru": "Жен. род"
+     },
+     [
+      "עוֹלָה",
+      "olá",
+      "ола́"
+     ],
+     [
+      "עוֹלוֹת",
+      "olót",
+      "оло́т"
+     ]
+    ],
+    [
+     {
+      "en": "New immigrant",
+      "ru": "Новый репатриант"
+     },
+     [
+      "עוֹלֶה חָדָשׁ",
+      "olé chadásh",
+      "оле́ хада́ш"
+     ],
+     [
+      "עוֹלִים חֲדָשִׁים",
+      "olím chadashím",
+      "оли́м хадаши́м"
+     ]
+    ]
+   ]
+  },
+  "faq": {
+   "en": [
+    [
+     "Why is an immigrant called “olé”?",
+     "It comes from [[לַעֲלוֹת]] (laalót), “to go up”. Moving to Israel is [[עֲלִיָּה]] (aliyá), “going up”, and to make aliyah is [[לַעֲלוֹת לָאָרֶץ]] (laalót laárets)."
+    ],
+    [
+     "What does a new immigrant get?",
+     "A [[תְּעוּדַת עוֹלֶה]] (teudát olé), the immigrant certificate, and the [[סַל קְלִיטָה]] (sal klitá), the absorption basket: a set of payments and benefits for the first months in Israel."
+    ]
+   ],
+   "ru": [
+    [
+     "Почему репатриант — «оле»?",
+     "От глагола [[לַעֲלוֹת]] (лаало́т) — «подниматься». Переезд в Израиль называется [[עֲלִיָּה]] (алия́), «подъём», а «репатриироваться» — [[לַעֲלוֹת לָאָרֶץ]] (лаало́т лаа́рец)."
+    ],
+    [
+     "Что получает новый репатриант?",
+     "[[תְּעוּדַת עוֹלֶה]] (теуда́т оле́) — удостоверение репатрианта, и [[סַל קְלִיטָה]] (саль клита́) — «корзину абсорбции», выплаты и льготы на первые месяцы."
+    ]
+   ]
+  },
+  "examples": [
+   [
+    "יֵשׁ הֲנָחָה לְעוֹלִים חֲדָשִׁים.",
+    "yesh hanachá leolím chadashím.",
+    "еш ханаха́ леоли́м хадаши́м.",
+    "There is a discount for new immigrants.",
+    "Для новых репатриантов есть скидка."
+   ],
+   [
+    "הִיא עוֹלָה חֲדָשָׁה, הִיא בָּאָרֶץ חֲצִי שָׁנָה.",
+    "hi olá chadashá, hi baárets chatsí shaná.",
+    "хи ола́ хадаша́, хи баа́рец хаци́ шана́.",
+    "She’s a new immigrant; she has been in Israel for half a year.",
+    "Она новая репатриантка, она в стране полгода."
+   ],
+   [
+    "עָלִינוּ לָאָרֶץ לִפְנֵי שְׁנָתַיִם.",
+    "alínu laárets lifnéy shnatáyim.",
+    "али́ну лаа́рец лифне́й шната́им.",
+    "We made aliyah two years ago.",
+    "Мы репатриировались два года назад."
+   ]
+  ],
+  "related": [
+   [
+    "absorption-basket",
+    "korzina-absorbtsii",
+    "absorption basket",
+    "корзина абсорбции",
+    "סַל קְלִיטָה"
+   ],
+   [
+    "ministry-of-absorption",
+    "ministerstvo-absorbtsii",
+    "Ministry of Absorption",
+    "министерство абсорбции",
+    "מִשְׂרַד הַקְּלִיטָה"
+   ],
+   [
+    "health-fund",
+    "bolnichnaya-kassa",
+    "health fund",
+    "больничная касса",
+    "קוּפַּת חוֹלִים"
+   ]
+  ]
+ },
+ {
+  "en": "allowed-to",
+  "ru": "imeyuschiy-pravo",
+  "desc": {
+   "en": "“Allowed to” in Hebrew is רַשַּׁאי (rasháy). Its four forms, and when to say mutar or asur instead. With audio and examples.",
+   "ru": "«Имеющий право» на иврите — רַשַּׁאי (раша́й). Четыре формы и когда вместо него говорят «мутар» и «асур». С озвучкой и примерами."
+  },
+  "forms": {
+   "head": {
+    "en": [
+     "",
+     "Singular",
+     "Plural"
+    ],
+    "ru": [
+     "",
+     "Ед. число",
+     "Мн. число"
+    ]
+   },
+   "rows": [
+    [
+     {
+      "en": "Male",
+      "ru": "Муж. род"
+     },
+     [
+      "רַשַּׁאי",
+      "rasháy",
+      "раша́й"
+     ],
+     [
+      "רַשָּׁאִים",
+      "rashaím",
+      "рашаи́м"
+     ]
+    ],
+    [
+     {
+      "en": "Female",
+      "ru": "Жен. род"
+     },
+     [
+      "רַשָּׁאִית",
+      "rashaít",
+      "рашаи́т"
+     ],
+     [
+      "רַשָּׁאִיּוֹת",
+      "rashaiyót",
+      "рашаийо́т"
+     ]
+    ]
+   ]
+  },
+  "faq": {
+   "en": [
+    [
+     "“Rasháy” or “mutár”?",
+     "[[רַשַּׁאי]] is about a person who has the right or permission: “you are allowed to…”. It is formal and common in forms, rules and letters from offices. In everyday speech Israelis usually say [[מוּתָּר]] (mutár), “it’s allowed”, and [[אָסוּר]] (asúr), “it’s forbidden”. These do not change by person: mutár li, “I’m allowed”."
+    ]
+   ],
+   "ru": [
+    [
+     "«Рашай» или «мутар»?",
+     "[[רַשַּׁאי]] говорят о человеке, у которого есть право или разрешение: «вы имеете право…». Это официальное слово, его пишут в бланках, правилах и письмах из учреждений. В разговоре обычно говорят [[מוּתָּר]] (мута́р) — «можно» и [[אָסוּר]] (асу́р) — «нельзя». Они не меняются по лицам: мута́р ли — «мне можно»."
+    ]
+   ]
+  },
+  "examples": [
+   [
+    "אַתָּה רַשַּׁאי לְהִיכָּנֵס.",
+    "atá rasháy lehikanés.",
+    "ата́ раша́й лехикане́с.",
+    "You may come in.",
+    "Вы можете войти."
+   ],
+   [
+    "הַתּוֹשָׁבִים רַשָּׁאִים לְהַגִּישׁ עִרְעוּר.",
+    "hatoshavím rashaím lehagísh irúr.",
+    "хатошави́м рашаи́м лехаги́ш иру́р.",
+    "Residents are entitled to file an appeal.",
+    "Жители имеют право подать апелляцию."
+   ],
+   [
+    "מוּתָּר לְצַלֵּם כָּאן?",
+    "mutár letsalém kan?",
+    "мута́р лецале́м кан?",
+    "Is it allowed to take photos here?",
+    "Здесь можно фотографировать?"
+   ],
+   [
+    "אָסוּר לְעַשֵּׁן.",
+    "asúr leashén.",
+    "асу́р леаше́н.",
+    "No smoking.",
+    "Курить запрещено."
+   ]
+  ],
+  "related": [
+   [
+    "allowed",
+    "pozvolennyy",
+    "allowed",
+    "позволенный",
+    "מוּתָּר"
+   ],
+   [
+    "forbidden",
+    "zapreschyonnyy",
+    "forbidden",
+    "запрещённый",
+    "אָסוּר"
+   ],
+   [
+    "to-be-able-to",
+    "moch",
+    "to be able to",
+    "мочь",
+    "יָכוֹל"
+   ]
+  ]
+ },
+ {
+  "en": "doctor-appointment",
+  "ru": "zapis-k-vrachu",
+  "desc": {
+   "en": "“Doctor appointment” in Hebrew is תּוֹר לְרוֹפֵא (tor lerofé). How to make or cancel an appointment in Israel, with phrases and audio.",
+   "ru": "«Запись к врачу» на иврите — תּוֹר לְרוֹפֵא (тор лерофе́). Как записаться к врачу и отменить запись в Израиле: фразы с озвучкой."
+  },
+  "phrases": [
+   [
+    "לִקְבּוֹעַ תּוֹר",
+    "likbóa tor",
+    "ликбо́а тор",
+    "to make an appointment",
+    "записаться на приём"
+   ],
+   [
+    "לְבַטֵּל תּוֹר",
+    "levatél tor",
+    "левате́ль тор",
+    "to cancel an appointment",
+    "отменить запись"
+   ],
+   [
+    "תּוֹר פָּנוּי",
+    "tor panúy",
+    "тор пану́й",
+    "a free slot",
+    "свободное время"
+   ],
+   [
+    "הַפְנָיָה",
+    "hafnayá",
+    "хафная́",
+    "a referral",
+    "направление"
+   ],
+   [
+    "לַעֲמוֹד בַּתּוֹר",
+    "laamód batór",
+    "лаамо́д бато́р",
+    "to stand in line",
+    "стоять в очереди"
+   ]
+  ],
+  "faq": {
+   "en": [
+    [
+     "What does “tor” mean?",
+     "[[תּוֹר]] (tor) is both a queue and an appointment: you stand in a tor at the post office and book a tor at the doctor. An appointment with a doctor is [[תּוֹר לְרוֹפֵא]] (tor lerofé)."
+    ],
+    [
+     "How do you book a doctor in Israel?",
+     "Through your health fund, [[קוּפַּת חוֹלִים]] (kupát cholím): its app, website or phone line. For a specialist you usually need a referral, [[הַפְנָיָה]] (hafnayá), from your family doctor."
+    ]
+   ],
+   "ru": [
+    [
+     "Что значит «тор»?",
+     "[[תּוֹר]] (тор) — это и очередь, и запись: на почте «стоят в торе», а к врачу «назначают тор». Запись к врачу — [[תּוֹר לְרוֹפֵא]] (тор лерофе́)."
+    ],
+    [
+     "Как записаться к врачу в Израиле?",
+     "Через больничную кассу, [[קוּפַּת חוֹלִים]] (купа́т холи́м): в её приложении, на сайте или по телефону. К специалисту обычно нужно направление, [[הַפְנָיָה]] (хафная́), от семейного врача."
+    ]
+   ]
+  },
+  "examples": [
+   [
+    "אֲנִי רוֹצֶה לִקְבּוֹעַ תּוֹר לְרוֹפֵא מִשְׁפָּחָה.",
+    "aní rotsé likbóa tor lerofé mishpachá.",
+    "ани́ роце́ ликбо́а тор лерофе́ мишпаха́.",
+    "I’d like to make an appointment with a family doctor.",
+    "Я хочу записаться к семейному врачу."
+   ],
+   [
+    "יֵשׁ לִי תּוֹר מָחָר בְּעֶשֶׂר.",
+    "yesh li tor machár beéser.",
+    "еш ли тор маха́р бее́сер.",
+    "I have an appointment tomorrow at ten.",
+    "У меня запись завтра на десять."
+   ],
+   [
+    "אֲנִי צָרִיךְ לְבַטֵּל אֶת הַתּוֹר.",
+    "aní tsaríkh levatél et hatór.",
+    "ани́ цари́х левате́ль эт хато́р.",
+    "I need to cancel the appointment.",
+    "Мне нужно отменить запись."
+   ]
+  ],
+  "related": [
+   [
+    "family-doctor",
+    "semeynyy-vrach",
+    "family doctor",
+    "семейный врач",
+    "רוֹפֵא מִשְׁפָּחָה"
+   ],
+   [
+    "health-fund",
+    "bolnichnaya-kassa",
+    "health fund",
+    "больничная касса",
+    "קוּפַּת חוֹלִים"
+   ],
+   [
+    "doctor",
+    "vrach",
+    "doctor",
+    "врач",
+    "רוֹפֵא"
+   ],
+   [
+    "cancellation",
+    "otmena",
+    "cancellation",
+    "отмена",
+    "בִּיטּוּל"
+   ]
+  ]
+ }
+]

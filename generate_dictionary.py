@@ -5,6 +5,7 @@ Mirrors /slovar/ (same words, same slug base, hreflang pair).
 Run:  python3 generate_dictionary.py  (sitemap is built by build.py)
 """
 import json, os, hashlib, re
+import word_notes
 from gen_common import SITE, APP_URL, WORDS_JSON, esc, shell, search_box, word_card, cta, breadcrumb_ld, faq_ld
 from generate_slovar import build_entries, build_en_slugs, first_en
 
@@ -80,8 +81,8 @@ def page(word, slug, ru_slug, related):
                  f"“{en_short.capitalize()}” in Hebrew is {he}, pronounced “{tr}”. {pos.capitalize()}, level {level}.")]),
         breadcrumb_ld([("AlefBet", f"{SITE}/en/"), ("Hebrew dictionary", f"{SITE}/dictionary/"), (en_short, None)]),
     ]
-    return shell(lang="en", title=title, desc=desc, canonical=f"{SITE}/dictionary/{slug}.html",
-                 body=body, alternates=alternates, jsonld=jsonld)
+    return word_notes.patch(shell(lang="en", title=title, desc=desc, canonical=f"{SITE}/dictionary/{slug}.html",
+                 body=body, alternates=alternates, jsonld=jsonld), "en", slug)
 
 def label(en):
     """Подпись слова в индексе: без эмодзи, а если до скобки пусто — всё значение."""

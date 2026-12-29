@@ -207,6 +207,27 @@ class Guides(unittest.TestCase):
                 t = os.path.normpath(os.path.join(ROOT, os.path.dirname(p), href))
                 self.assertTrue(os.path.exists(os.path.join(t, "index.html") if os.path.isdir(t) else t), (p, href))
 
+    def test_share_previews(self):
+        """У каждой страницы из sitemap есть превью для соцсетей."""
+        for loc in re.findall(r"<loc>https://alefbet.tech/([^<]*)</loc>", read("sitemap.xml")):
+            if loc in ("support.html", "privacy.html", "terms.html"):  # служебные, без превью
+                continue
+            path = loc + "index.html" if loc == "" or loc.endswith("/") else loc
+            html = read(path)
+            self.assertIn('property="og:image"', html, path)
+            self.assertIn('name="twitter:card"', html, path)
+
+    def test_word_notes(self):
+        """Заметки к словам стоят на обеих страницах пары, ссылки ведут на существующие страницы."""
+        import word_notes
+        for n in word_notes.load():
+            for lang, folder in (("en", "dictionary"), ("ru", "slovar")):
+                html = read(f"{folder}/{n[lang]}.html")
+                self.assertEqual(html.count('data-notes="1"'), 1, n[lang])
+                self.assertIn(n["desc"][lang].split(" ")[0], html)
+                for r in n["related"]:
+                    self.assertTrue(os.path.exists(os.path.join(ROOT, folder, f"{r[0] if lang == 'en' else r[1]}.html")), r)
+
 
 if __name__ == "__main__":
     unittest.main()
